@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Janjira — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; font-size:16px; }
+
+    /* ── PALETTE ── */
+    :root {
+      --white:    #ffffff;
+      --blush:    #fdf0f3;
+      --rose:     #f9dde4;
+      --petal:    #f2c4d0;
+      --mauve:    #e8a0b4;
+      --deep:     #c4607a;
+      --ink:      #2d1f25;
+      --ink-mid:  #6b4a54;
+      --ink-lt:   #b89aa4;
+      --line:     rgba(196,96,122,0.12);
+      --glow:     rgba(242,196,208,0.4);
+    }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    #cur-dot {
+      position:fixed; width:10px; height:10px; border-radius:50%;
+      background:var(--deep); pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%);
+      transition:transform .15s;
+    }
+    #cur-ring {
+      position:fixed; width:38px; height:38px; border-radius:50%;
+      border:1.5px solid var(--mauve); opacity:.7;
+      pointer-events:none; z-index:9998;
+      transform:translate(-50%,-50%);
+      transition:width .3s, height .3s, opacity .3s;
+    }
+    .big-ring #cur-ring { width:58px; height:58px; opacity:.4; }
+
+    /* ── DECORATIVE BACKGROUND BLOBS ── */
+    .blob {
+      position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+      filter:blur(60px); opacity:.35;
+    }
+    .blob-1 { width:420px; height:420px; background:var(--rose); top:-80px; right:-100px; animation:drift 9s ease-in-out infinite; }
+    .blob-2 { width:300px; height:300px; background:var(--petal); bottom:5%; left:-80px; animation:drift 12s ease-in-out infinite reverse; }
+    .blob-3 { width:200px; height:200px; background:var(--mauve); top:45%; right:10%; animation:drift 15s ease-in-out infinite 2s; }
+    @keyframes drift {
+      0%,100% { transform:translateY(0) scale(1); }
+      50% { transform:translateY(-28px) scale(1.05); }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; inset-inline:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1.2rem 5vw;
+      background:rgba(255,255,255,.8);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--line);
+    }
+    .nav-logo {
+      font-family:'Petit Formal Script', cursive;
+      font-size:1.6rem; color:var(--deep);
+      text-decoration:none; letter-spacing:.02em;
+    }
+    .nav-links { display:flex; gap:2.2rem; list-style:none; }
+    .nav-links a {
+      font-size:.78rem; font-weight:500; letter-spacing:.14em;
+      text-transform:uppercase; color:var(--ink-mid);
+      text-decoration:none; transition:color .2s;
+    }
+    .nav-links a:hover { color:var(--deep); }
+    .nav-pill {
+      font-size:.72rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--white); background:var(--deep);
+      padding:.48rem 1.3rem; border-radius:100px;
+      text-decoration:none; transition:background .2s, transform .2s;
+    }
+    .nav-pill:hover { background:var(--ink); transform:translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height:100svh;
+      display:grid; grid-template-columns:1fr 1fr;
+      padding-top:68px; position:relative; overflow:hidden; z-index:1;
+    }
+    .hero-l {
+      display:flex; flex-direction:column; justify-content:center;
+      padding:5rem 5vw 5rem 8vw;
+    }
+    .hero-tag {
+      display:inline-flex; align-items:center; gap:.5rem;
+      font-size:.7rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--deep); background:var(--rose);
+      border:1px solid var(--petal); border-radius:100px;
+      padding:.4rem 1rem; margin-bottom:2rem; width:fit-content;
+      opacity:0; animation:fadeUp .6s .1s forwards;
+    }
+    .hero-tag::before { content:'✦'; font-size:.6rem; }
+    .hero-greeting {
+      font-family:'DM Sans', sans-serif;
+      font-size:.9rem; font-weight:400; letter-spacing:.1em;
+      color:var(--ink-lt); margin-bottom:.3rem;
+      opacity:0; animation:fadeUp .6s .2s forwards;
+    }
+    .hero-name {
+      font-family:'Playfair Display', serif;
+      font-size:clamp(3.5rem, 6.5vw, 6rem);
+      font-weight:700; font-style:italic;
+      line-height:1; letter-spacing:-.01em;
+      color:var(--ink); margin-bottom:.5rem;
+      opacity:0; animation:fadeUp .6s .25s forwards;
+    }
+    .hero-name span { color:var(--deep); }
+    .hero-sub {
+      font-family:'Playfair Display', serif;
+      font-size:1.1rem; font-weight:400; font-style:italic;
+      color:var(--mauve); margin-bottom:2rem;
+      opacity:0; animation:fadeUp .6s .35s forwards;
+    }
+    .hero-desc {
+      font-size:1rem; font-weight:300; line-height:1.85;
+      color:var(--ink-mid); max-width:430px; margin-bottom:2.8rem;
+      opacity:0; animation:fadeUp .6s .45s forwards;
+    }
+    .hero-btns {
+      display:flex; gap:.9rem; flex-wrap:wrap;
+      opacity:0; animation:fadeUp .6s .55s forwards;
+    }
+    .btn-main {
+      font-size:.78rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--white); background:var(--deep);
+      padding:.85rem 2rem; border-radius:100px;
+      text-decoration:none; transition:all .25s;
+      box-shadow:0 8px 24px rgba(196,96,122,.3);
+    }
+    .btn-main:hover { background:var(--ink); transform:translateY(-3px); box-shadow:0 14px 32px rgba(196,96,122,.25); }
+    .btn-line {
+      font-size:.78rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase;
+      color:var(--deep); border:1.5px solid var(--petal);
+      padding:.85rem 2rem; border-radius:100px;
+      text-decoration:none; transition:all .25s;
+    }
+    .btn-line:hover { border-color:var(--deep); background:var(--rose); transform:translateY(-3px); }
+
+    /* hero right */
+    .hero-r {
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+    }
+    .avatar-wrap {
+      position:relative; z-index:2;
+      opacity:0; animation:fadeUp .8s .5s forwards;
+    }
+    .avatar-circle {
+      width:min(360px,72%); aspect-ratio:1; border-radius:50%;
+      background:linear-gradient(145deg, var(--rose) 0%, var(--petal) 60%, var(--mauve) 100%);
+      display:flex; align-items:center; justify-content:center;
+      position:relative;
+      box-shadow:0 30px 80px rgba(196,96,122,.2), 0 0 0 1px var(--petal);
+      overflow:hidden;
+    }
+    .avatar-circle svg { width:82%; height:82%; object-fit:contain; }
+    /* floating petals */
+    .petal-orbit {
+      position:absolute; inset:-40px; border-radius:50%;
+      border:1px dashed rgba(196,96,122,.2);
+      animation:spinSlow 20s linear infinite;
+    }
+    .petal-dot {
+      position:absolute; width:10px; height:10px; border-radius:50%;
+      background:var(--deep); top:0; left:50%; transform:translate(-50%,-50%);
+    }
+    .petal-orbit2 {
+      position:absolute; inset:-80px; border-radius:50%;
+      border:1px solid rgba(196,96,122,.1);
+      animation:spinSlow 30s linear infinite reverse;
+    }
+    .petal-dot2 {
+      position:absolute; width:6px; height:6px; border-radius:50%;
+      background:var(--mauve); bottom:0; right:50%; transform:translate(50%,50%);
+    }
+    @keyframes spinSlow { to { transform:rotate(360deg); } }
+
+    /* floating badges */
+    .badge {
+      position:absolute; background:var(--white);
+      border:1px solid var(--line); border-radius:16px;
+      padding:.6rem 1rem; box-shadow:0 8px 28px rgba(196,96,122,.12);
+      display:flex; align-items:center; gap:.5rem;
+      font-size:.72rem; font-weight:500; color:var(--ink-mid);
+      animation:floatY 4s ease-in-out infinite;
+    }
+    .badge-1 { top:12%; left:-8%; animation-delay:0s; }
+    .badge-2 { bottom:18%; right:-6%; animation-delay:1.5s; }
+    .badge-3 { top:60%; left:-12%; animation-delay:.8s; }
+    .badge .bico { font-size:1rem; }
+    @keyframes floatY {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-10px); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background:var(--deep); overflow:hidden;
+      padding:.8rem 0; position:relative; z-index:1;
+    }
+    .marquee-track {
+      display:flex; width:max-content;
+      animation:marquee 18s linear infinite;
+    }
+    .marquee-item {
+      font-family:'Playfair Display', serif;
+      font-size:1rem; font-style:italic; font-weight:400;
+      color:rgba(255,255,255,.85); padding:0 2.5rem;
+      white-space:nowrap; display:flex; align-items:center; gap:2.5rem;
+    }
+    .marquee-item::after { content:'✦'; font-style:normal; font-size:.7rem; opacity:.6; }
+    @keyframes marquee { to { transform:translateX(-50%); } }
+
+    /* ── SECTION BASE ── */
+    .sec { padding:6rem 8vw; position:relative; z-index:1; }
+    .sec-badge {
+      display:inline-flex; align-items:center; gap:.5rem;
+      font-size:.68rem; font-weight:500; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--deep); background:var(--rose);
+      border-radius:100px; padding:.35rem .9rem; margin-bottom:1.2rem;
+    }
+    .sec-title {
+      font-family:'Playfair Display', serif;
+      font-size:clamp(2.2rem, 4vw, 3.5rem);
+      font-weight:700; line-height:1.08;
+    }
+    .sec-title em { font-style:italic; color:var(--deep); }
+
+    /* reveal */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s, transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity:1; transform:none; }
+
+    /* ── ABOUT ── */
+    #about { background:var(--blush); }
+    .about-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:5rem; align-items:center; margin-top:3rem; }
+    .about-text p {
+      font-size:1.05rem; line-height:1.9; color:var(--ink-mid); margin-bottom:1.3rem;
+    }
+    .about-text p strong { color:var(--ink); font-weight:500; }
+    .about-text p em { color:var(--deep); font-style:normal; }
+    .chip-row { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.8rem; }
+    .chip {
+      font-size:.73rem; font-weight:500; letter-spacing:.06em;
+      color:var(--deep); background:var(--rose);
+      border:1px solid var(--petal); border-radius:100px;
+      padding:.35rem .95rem; transition:background .2s;
+    }
+    .chip:hover { background:var(--petal); }
+
+    /* My Melody sticker float */
+    .melody-sticker {
+      position:absolute; right:-30px; top:-40px;
+      width:110px; opacity:0.92;
+      animation:floatY 3.5s ease-in-out infinite;
+      filter:drop-shadow(0 8px 20px rgba(196,96,122,.25));
+      pointer-events:none;
+    }
+    .about-grid { position:relative; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .stat-card {
+      background:var(--white); border:1px solid var(--line);
+      border-radius:20px; padding:1.5rem;
+      transition:transform .25s, box-shadow .25s;
+      text-align:center;
+    }
+    .stat-card:hover { transform:translateY(-4px); box-shadow:0 16px 40px rgba(196,96,122,.1); }
+    .stat-num {
+      font-family:'Playfair Display', serif;
+      font-size:2.6rem; font-weight:700; font-style:italic;
+      color:var(--deep); line-height:1; margin-bottom:.3rem;
+    }
+    .stat-lbl { font-size:.7rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-lt); }
+
+    /* ── SKILLS ── */
+    #skills { background:var(--white); }
+    .skills-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1.2rem; margin-top:3rem; }
+    .sk-card {
+      background:var(--blush); border:1px solid var(--line);
+      border-radius:20px; padding:1.8rem;
+      transition:transform .25s, box-shadow .25s, background .25s;
+      position:relative; overflow:hidden;
+    }
+    .sk-card::after {
+      content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg, var(--petal), var(--deep));
+      transform:scaleX(0); transform-origin:left; transition:transform .3s;
+    }
+    .sk-card:hover { transform:translateY(-5px); box-shadow:0 20px 48px rgba(196,96,122,.1); background:var(--rose); }
+    .sk-card:hover::after { transform:scaleX(1); }
+    .sk-ico { font-size:1.8rem; margin-bottom:.8rem; }
+    .sk-name { font-size:.75rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--deep); margin-bottom:1.1rem; }
+    .sk-tags { display:flex; flex-wrap:wrap; gap:.45rem; }
+    .sk-tag {
+      font-size:.7rem; color:var(--ink-mid); background:var(--white);
+      border:1px solid var(--line); border-radius:100px; padding:.25rem .7rem;
+    }
+
+    /* ── INTERESTS ── */
+    #interests { background:var(--blush); }
+    .interest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1.2rem; margin-top:3rem; }
+    .int-card {
+      background:var(--white); border:1px solid var(--line);
+      border-radius:20px; padding:2rem 1.5rem; text-align:center;
+      transition:transform .25s, box-shadow .25s;
+    }
+    .int-card:hover { transform:translateY(-5px) rotate(-1deg); box-shadow:0 20px 48px rgba(196,96,122,.1); }
+    .int-ico { font-size:2.2rem; margin-bottom:.8rem; }
+    .int-name { font-family:'Playfair Display',serif; font-size:1.05rem; font-style:italic; color:var(--ink); margin-bottom:.3rem; }
+    .int-desc { font-size:.75rem; color:var(--ink-lt); line-height:1.6; }
+
+    /* ── CONTACT ── */
+    #contact { background:var(--deep); position:relative; overflow:hidden; }
+    #contact::before {
+      content:''; position:absolute; inset:0;
+      background:radial-gradient(ellipse 70% 70% at 80% 50%, rgba(255,255,255,.06) 0%, transparent 60%);
+    }
+    #contact .sec-badge { background:rgba(255,255,255,.15); color:var(--white); }
+    #contact .sec-title { color:var(--white); }
+    #contact .sec-title em { color:var(--petal); }
+    .contact-inner { display:grid; grid-template-columns:1fr 1.2fr; gap:5rem; margin-top:3rem; align-items:start; }
+    .c-text p { font-size:1.05rem; line-height:1.9; color:rgba(255,255,255,.7); margin-bottom:2rem; }
+    .c-links { display:flex; flex-direction:column; gap:.8rem; }
+    .c-link {
+      display:flex; align-items:center; gap:1rem;
+      font-size:.82rem; font-weight:500; letter-spacing:.06em;
+      color:rgba(255,255,255,.8); text-decoration:none;
+      padding:.9rem 1.2rem; border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      transition:all .2s; background:rgba(255,255,255,.05);
+    }
+    .c-link:hover { background:rgba(255,255,255,.12); color:var(--white); border-color:rgba(255,255,255,.3); }
+    .c-link .arr { margin-left:auto; transition:transform .2s; }
+    .c-link:hover .arr { transform:translateX(4px); }
+
+    /* form */
+    .c-form { display:flex; flex-direction:column; gap:1.1rem; }
+    .f-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    .f-grp { display:flex; flex-direction:column; gap:.4rem; }
+    .f-lbl { font-size:.68rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.4); }
+    .f-in, .f-ta {
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14);
+      border-radius:12px; color:var(--white); padding:.8rem 1rem;
+      font-family:'DM Sans',sans-serif; font-size:.9rem;
+      outline:none; transition:border-color .2s; resize:none;
+    }
+    .f-in::placeholder, .f-ta::placeholder { color:rgba(255,255,255,.3); }
+    .f-in:focus, .f-ta:focus { border-color:var(--petal); }
+    .f-ta { height:110px; }
+    .f-btn {
+      font-size:.78rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase;
+      color:var(--deep); background:var(--white);
+      padding:.9rem 2rem; border-radius:100px; border:none; cursor:none;
+      transition:all .25s; align-self:flex-start;
+      box-shadow:0 8px 24px rgba(0,0,0,.2);
+    }
+    .f-btn:hover { background:var(--petal); color:var(--ink); transform:translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background:var(--ink); color:rgba(255,255,255,.3);
+      padding:1.8rem 8vw;
+      display:flex; align-items:center; justify-content:space-between;
+      font-size:.68rem; font-weight:400; letter-spacing:.12em; text-transform:uppercase;
+    }
+    .footer-logo {
+      font-family:'Petit Formal Script', cursive;
+      font-size:1.2rem; color:var(--mauve); letter-spacing:.02em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:860px){
+      .hero { grid-template-columns:1fr; }
+      .hero-r { display:none; }
+      .hero-l { padding:4rem 6vw; }
+      .about-grid, .contact-inner { grid-template-columns:1fr; gap:2.5rem; }
+      .f-row { grid-template-columns:1fr; }
+      .nav-links, .nav-pill { display:none; }
+      .sec { padding:5rem 6vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cur-dot"></div>
+  <div id="cur-ring"></div>
+
+  <!-- background blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a class="nav-logo" href="#">Janjira</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#interests">Interests</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="nav-pill" href="#contact">Say Hello ✦</a>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="home">
+    <div class="hero-l">
+      <div class="hero-tag">✦ Welcome to my world</div>
+      <p class="hero-greeting">สวัสดีค่ะ ยินดีที่ได้รู้จัก</p>
+      <h1 class="hero-name"><span>Jan</span>jira</h1>
+      <p class="hero-sub">Creative Designer &amp; Lifestyle Enthusiast</p>
+      <p class="hero-desc">
+        หลงรักความสวยงามในทุกรูปแบบ ชอบสร้างสรรค์สิ่งใหม่ๆ
+        และเชื่อว่าดีไซน์ที่ดีคือดีไซน์ที่ทำให้คนรู้สึกบางอย่าง ✨
+      </p>
+      <div class="hero-btns">
+        <a href="#about" class="btn-main">รู้จักฉัน</a>
+        <a href="#contact" class="btn-line">ติดต่อค่ะ</a>
+      </div>
+    </div>
+
+    <div class="hero-r">
+      <div class="avatar-wrap">
+        <div class="petal-orbit"><div class="petal-dot"></div></div>
+        <div class="petal-orbit2"><div class="petal-dot2"></div></div>
+        <div class="avatar-circle">
+          <!-- My Melody SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" width="220" height="240" style="filter:drop-shadow(0 8px 24px rgba(196,96,122,.25))">
+            <!-- Hood / outer shape -->
+            <ellipse cx="100" cy="130" rx="72" ry="75" fill="#fff"/>
+            <!-- Hood top rounded bump -->
+            <ellipse cx="100" cy="72" rx="72" ry="58" fill="#fff"/>
+            <!-- Hood pink overlay -->
+            <ellipse cx="100" cy="68" rx="68" ry="54" fill="#fce8ef"/>
+            <!-- Left ear (bunny) -->
+            <ellipse cx="52" cy="32" rx="18" ry="32" fill="#fce8ef" transform="rotate(-12 52 32)"/>
+            <ellipse cx="52" cy="32" rx="10" ry="22" fill="#f7b8cc" transform="rotate(-12 52 32)"/>
+            <!-- Right ear (bunny) -->
+            <ellipse cx="148" cy="32" rx="18" ry="32" fill="#fce8ef" transform="rotate(12 148 32)"/>
+            <ellipse cx="148" cy="32" rx="10" ry="22" fill="#f7b8cc" transform="rotate(12 148 32)"/>
+            <!-- Face white circle -->
+            <circle cx="100" cy="118" r="54" fill="#fff"/>
+            <!-- Eyes -->
+            <circle cx="84" cy="108" r="6" fill="#2d1f25"/>
+            <circle cx="116" cy="108" r="6" fill="#2d1f25"/>
+            <!-- Eye shine -->
+            <circle cx="87" cy="105" r="2.2" fill="#fff"/>
+            <circle cx="119" cy="105" r="2.2" fill="#fff"/>
+            <!-- Rosy cheeks -->
+            <ellipse cx="73" cy="120" rx="10" ry="7" fill="#f7b8cc" opacity=".7"/>
+            <ellipse cx="127" cy="120" rx="10" ry="7" fill="#f7b8cc" opacity=".7"/>
+            <!-- Tiny nose -->
+            <ellipse cx="100" cy="118" rx="3.5" ry="2.5" fill="#e8829a"/>
+            <!-- Mouth — cute small W -->
+            <path d="M91 126 Q96 131 100 128 Q104 131 109 126" stroke="#e8829a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Bow / ribbon on left ear base -->
+            <g transform="translate(38,68)">
+              <!-- left wing -->
+              <path d="M0,0 C-14,-10 -18,2 -8,8 C-2,12 6,6 0,0Z" fill="#e8829a"/>
+              <!-- right wing -->
+              <path d="M0,0 C14,-10 18,2 8,8 C2,12 -6,6 0,0Z" fill="#e8829a"/>
+              <!-- center knot -->
+              <circle cx="0" cy="4" r="4.5" fill="#c4607a"/>
+            </g>
+            <!-- Body / dress bottom -->
+            <ellipse cx="100" cy="185" rx="55" ry="32" fill="#fce8ef"/>
+            <!-- Dress detail stripes -->
+            <ellipse cx="100" cy="185" rx="55" ry="32" fill="none" stroke="#f7b8cc" stroke-width="1.2" opacity=".6"/>
+            <!-- Small flower on body -->
+            <g transform="translate(100,178)">
+              <circle cx="0" cy="-6" r="4" fill="#f7b8cc"/>
+              <circle cx="5.2" cy="3" r="4" fill="#f7b8cc"/>
+              <circle cx="-5.2" cy="3" r="4" fill="#f7b8cc"/>
+              <circle cx="0" cy="0" r="4" fill="#fff"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="badge badge-1">
+          <span class="bico">✨</span>
+          <span>Creative mind</span>
+        </div>
+        <div class="badge badge-2">
+          <span class="bico">🎨</span>
+          <span>Designer</span>
+        </div>
+        <div class="badge badge-3">
+          <span class="bico">💖</span>
+          <span>Good vibes</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MARQUEE ── -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">Janjira</div>
+      <div class="marquee-item">Creative Designer</div>
+      <div class="marquee-item">Good Vibes Only</div>
+      <div class="marquee-item">My Melody Fan 🎀</div>
+      <div class="marquee-item">Lifestyle Creator</div>
+      <div class="marquee-item">Always Learning</div>
+      <div class="marquee-item">Janjira</div>
+      <div class="marquee-item">Creative Designer</div>
+      <div class="marquee-item">Good Vibes Only</div>
+      <div class="marquee-item">My Melody Fan 🎀</div>
+      <div class="marquee-item">Lifestyle Creator</div>
+      <div class="marquee-item">Always Learning</div>
+    </div>
+  </div>
+
+  <!-- ── ABOUT ── -->
+  <section class="sec" id="about">
+    <div class="reveal">
+      <div class="sec-badge">✦ เกี่ยวกับฉัน</div>
+      <h2 class="sec-title">Hi, I'm <em>Janjira</em> 🌸</h2>
+    </div>
+    <div class="about-grid">
+      <!-- Mini My Melody floating sticker -->
+      <svg class="melody-sticker" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 180">
+        <ellipse cx="80" cy="100" rx="58" ry="62" fill="#fff" stroke="#fce8ef" stroke-width="2"/>
+        <ellipse cx="80" cy="56" rx="58" ry="46" fill="#fce8ef"/>
+        <ellipse cx="42" cy="24" rx="15" ry="27" fill="#fce8ef" transform="rotate(-14 42 24)"/>
+        <ellipse cx="42" cy="24" rx="8" ry="18" fill="#f7b8cc" transform="rotate(-14 42 24)"/>
+        <ellipse cx="118" cy="24" rx="15" ry="27" fill="#fce8ef" transform="rotate(14 118 24)"/>
+        <ellipse cx="118" cy="24" rx="8" ry="18" fill="#f7b8cc" transform="rotate(14 118 24)"/>
+        <circle cx="80" cy="98" r="44" fill="#fff"/>
+        <circle cx="66" cy="88" r="5" fill="#2d1f25"/>
+        <circle cx="94" cy="88" r="5" fill="#2d1f25"/>
+        <circle cx="68.5" cy="85.5" r="1.8" fill="#fff"/>
+        <circle cx="96.5" cy="85.5" r="1.8" fill="#fff"/>
+        <ellipse cx="57" cy="99" rx="8.5" ry="6" fill="#f7b8cc" opacity=".65"/>
+        <ellipse cx="103" cy="99" rx="8.5" ry="6" fill="#f7b8cc" opacity=".65"/>
+        <ellipse cx="80" cy="97" rx="3" ry="2" fill="#e8829a"/>
+        <path d="M73 106 Q78 111 80 108 Q82 111 87 106" stroke="#e8829a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <g transform="translate(30,54)">
+          <path d="M0,0 C-12,-8 -14,2 -6,7 C-2,10 5,5 0,0Z" fill="#e8829a"/>
+          <path d="M0,0 C12,-8 14,2 6,7 C2,10 -5,5 0,0Z" fill="#e8829a"/>
+          <circle cx="0" cy="3.5" r="4" fill="#c4607a"/>
+        </g>
+      </svg>
+      <div class="about-text reveal">
+        <p>
+          สวัสดีค่ะ ฉันชื่อ <strong>Janjira</strong> เป็นคนที่หลงรัก<em>ความสวยงาม</em>และความคิดสร้างสรรค์
+          ชอบออกแบบ ชอบถ่ายรูป และชอบทำทุกอย่างให้ดูดีและน่ารัก 🎀
+        </p>
+        <p>
+          ฉันเชื่อว่า <em>ดีไซน์ที่ดี</em>ไม่ใช่แค่สวย แต่ต้องสื่อสารความรู้สึกได้ด้วย
+          ทุกชิ้นงานที่ทำมีความตั้งใจและความรักใส่ลงไปเสมอ 💕
+        </p>
+        <p>
+          นอกจากงานออกแบบ ฉันก็ชอบดูซีรีส์ เดินเล่นคาเฟ่ อ่านหนังสือ
+          และหาแรงบันดาลใจใหม่ๆ จากทุกที่รอบตัว ✨
+        </p>
+        <div class="chip-row">
+          <span class="chip">Minimalist</span>
+          <span class="chip">Aesthetic</span>
+          <span class="chip">Creative</span>
+          <span class="chip">Good Vibes</span>
+          <span class="chip">Detail-oriented</span>
+          <span class="chip">Always Curious</span>
+        </div>
+      </div>
+      <div class="stat-grid reveal">
+        <div class="stat-card">
+          <div class="stat-num">3+</div>
+          <div class="stat-lbl">ปีประสบการณ์</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">20+</div>
+          <div class="stat-lbl">ผลงาน</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">∞</div>
+          <div class="stat-lbl">ความคิดสร้างสรรค์</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">💖</div>
+          <div class="stat-lbl">ความตั้งใจ</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SKILLS ── -->
+  <section class="sec" id="skills">
+    <div class="reveal">
+      <div class="sec-badge">✦ ทักษะ</div>
+      <h2 class="sec-title">What I <em>do</em></h2>
+    </div>
+    <div class="skills-grid">
+      <div class="sk-card reveal">
+        <div class="sk-ico">🎨</div>
+        <div class="sk-name">Design</div>
+        <div class="sk-tags">
+          <span class="sk-tag">Figma</span>
+          <span class="sk-tag">UI / UX</span>
+          <span class="sk-tag">Canva</span>
+          <span class="sk-tag">Adobe Illustrator</span>
+          <span class="sk-tag">Photoshop</span>
+        </div>
+      </div>
+      <div class="sk-card reveal">
+        <div class="sk-ico">💻</div>
+        <div class="sk-name">Web</div>
+        <div class="sk-tags">
+          <span class="sk-tag">HTML / CSS</span>
+          <span class="sk-tag">JavaScript</span>
+          <span class="sk-tag">React</span>
+          <span class="sk-tag">VS Code</span>
+          <span class="sk-tag">Responsive Design</span>
+        </div>
+      </div>
+      <div class="sk-card reveal">
+        <div class="sk-ico">📸</div>
+        <div class="sk-name">Content</div>
+        <div class="sk-tags">
+          <span class="sk-tag">Photography</span>
+          <span class="sk-tag">Reels / Video</span>
+          <span class="sk-tag">Social Media</span>
+          <span class="sk-tag">Copywriting</span>
+        </div>
+      </div>
+      <div class="sk-card reveal">
+        <div class="sk-ico">🌟</div>
+        <div class="sk-name">Soft Skills</div>
+        <div class="sk-tags">
+          <span class="sk-tag">Creativity</span>
+          <span class="sk-tag">Communication</span>
+          <span class="sk-tag">Attention to Detail</span>
+          <span class="sk-tag">Fast Learner</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INTERESTS ── -->
+  <section class="sec" id="interests">
+    <div class="reveal">
+      <div class="sec-badge">✦ สิ่งที่ชอบ</div>
+      <h2 class="sec-title">My <em>passions</em></h2>
+    </div>
+    <div class="interest-grid">
+      <div class="int-card reveal">
+        <div class="int-ico">☕</div>
+        <div class="int-name">Café Hopping</div>
+        <div class="int-desc">ชอบนั่งคาเฟ่สวยๆ สูดบรรยากาศดีๆ พร้อมกาแฟอร่อย</div>
+      </div>
+      <div class="int-card reveal">
+        <div class="int-ico">📚</div>
+        <div class="int-name">Reading</div>
+        <div class="int-desc">หนังสือ Self-help และนิยาย ทำให้โลกกว้างขึ้นทุกวัน</div>
+      </div>
+      <div class="int-card reveal">
+        <div class="int-ico">🎬</div>
+        <div class="int-name">Series & Films</div>
+        <div class="int-desc">ซีรีส์เกาหลีและหนังมินิมอล Aesthetic ทุกเรื่อง</div>
+      </div>
+      <div class="int-card reveal">
+        <div class="int-ico">🌿</div>
+        <div class="int-name">Nature Walks</div>
+        <div class="int-desc">ชอบเดินเล่นสูดอากาศ หาแรงบันดาลใจจากธรรมชาติ</div>
+      </div>
+      <div class="int-card reveal">
+        <div class="int-ico">🎵</div>
+        <div class="int-name">Music</div>
+        <div class="int-desc">Indie, Lo-fi และ Jazz คือ playlist ในชีวิตประจำวัน</div>
+      </div>
+      <div class="int-card reveal">
+        <div class="int-ico">✈️</div>
+        <div class="int-name">Travel</div>
+        <div class="int-desc">ชอบท่องเที่ยว สำรวจวัฒนธรรมและอาหารใหม่ๆ</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT ── -->
+  <section class="sec" id="contact">
+    <div class="reveal">
+      <div class="sec-badge">✦ ติดต่อ</div>
+      <h2 class="sec-title">Let's <em>connect</em> 💌</h2>
+    </div>
+    <div class="contact-inner">
+      <div class="c-text reveal">
+        <p>
+          อยากทำงานด้วยกัน หรือแค่อยากคุยก็ยินดีนะคะ 💕
+          ทักมาได้เลยผ่านช่องทางด้านล่างเลยค่ะ
+        </p>
+        <div class="c-links">
+          <a href="/cdn-cgi/l/email-protection#87ede6e9edeef5e6c7e2eae6eeeba9e4e8ea" class="c-link">
+            <span>✉</span> <span class="__cf_email__" data-cfemail="5f353e3135362d3e1f3a323e3633713c3032">[email&#160;protected]</span> <span class="arr">→</span>
+          </a>
+          <a href="#" class="c-link">
+            <span>📸</span> Instagram <span class="arr">→</span>
+          </a>
+          <a href="#" class="c-link">
+            <span>💼</span> LinkedIn <span class="arr">→</span>
+          </a>
+          <a href="#" class="c-link">
+            <span>🐙</span> GitHub <span class="arr">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="c-form reveal">
+        <div class="f-row">
+          <div class="f-grp">
+            <label class="f-lbl">ชื่อ</label>
+            <input type="text" class="f-in" placeholder="Your name">
+          </div>
+          <div class="f-grp">
+            <label class="f-lbl">อีเมล</label>
+            <input type="email" class="f-in" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="f-grp">
+          <label class="f-lbl">เรื่อง</label>
+          <input type="text" class="f-in" placeholder="อยากคุยเรื่องอะไรคะ?">
+        </div>
+        <div class="f-grp">
+          <label class="f-lbl">ข้อความ</label>
+          <textarea class="f-ta" placeholder="เล่าให้ฟังได้เลยนะคะ ✨"></textarea>
+        </div>
+        <button class="f-btn">ส่งข้อความ 💌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span class="footer-logo">Janjira</span>
+    <span>© 2025 Janjira · Made with 💖 in VS Code</span>
+  </footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    /* ── Custom cursor ── */
+    const dot  = document.getElementById('cur-dot');
+    const ring = document.getElementById('cur-ring');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; });
+    (function loop(){
+      dot.style.left=mx+'px'; dot.style.top=my+'px';
+      rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+      ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      requestAnimationFrame(loop);
+    })();
+    const hoverable = document.querySelectorAll('a,button,.sk-card,.stat-card,.int-card,.badge');
+    hoverable.forEach(el=>{
+      el.addEventListener('mouseenter',()=>document.body.classList.add('big-ring'));
+      el.addEventListener('mouseleave',()=>document.body.classList.remove('big-ring'));
+    });
+
+    /* ── Scroll reveal ── */
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach((e,i)=>{
+        if(e.isIntersecting) setTimeout(()=>e.target.classList.add('in'),i*80);
+      });
+    },{threshold:0.1});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+    /* ── Active nav ── */
+    const secs=document.querySelectorAll('section[id]');
+    const navAs=document.querySelectorAll('.nav-links a');
+    window.addEventListene
